@@ -1,0 +1,8 @@
+{
+  "name": "classroom-buzzer-pro",
+  "version": "2.0.0",
+  "description": "全能課堂搶答系統 Pro (Vercel + Firebase 版)",
+  "scripts": {
+    "build": "echo 'Static site ready'"
+  }
+}
