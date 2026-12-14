@@ -355,6 +355,17 @@ body { background-color: #f4f6f9; font-family: "Microsoft JhengHei", sans-serif;
   <textarea id="cfg-students" class="form-control form-control-sm" rows="3"></textarea>
 </div>
 
+<h6 class="fw-bold text-danger mt-3 border-bottom pb-1">步驟 3：雲端空間清理</h6>
+<div class="alert alert-danger d-flex justify-content-between align-items-center mb-3 py-2">
+  <div class="small">
+    <strong>刪除 Cloudinary 學生上傳的圖檔案</strong><br>
+    一鍵清空 <code>classroom_uploads</code> 資料夾內的所有圖片，釋放免費空間。
+  </div>
+  <button id="btn-delete-cloudinary" onclick="deleteCloudinaryImages()" class="btn btn-danger btn-sm fw-bold text-nowrap ms-2">
+    <i class="fas fa-trash-alt"></i> 刪除 Cloudinary 圖片
+  </button>
+</div>
+
 <div class="d-flex justify-content-end gap-2">
   <button onclick="saveManualConfig()" class="btn btn-success fw-bold px-4">💾 儲存設定</button>
   <button onclick="hide('config-overlay')" class="btn btn-secondary px-4">關閉</button>
@@ -2268,6 +2279,37 @@ function downloadGroupScores() {
 function resetGroupBtn(btn) {
   btn.disabled = false;
   btn.innerHTML = '<i class="fas fa-file-excel"></i> 下載各組成績 (Excel)';
+}
+
+function deleteCloudinaryImages() {
+  if (!confirm('⚠️ 確定要永久刪除 Cloudinary 上「classroom_uploads」資料夾中的所有學生上傳圖片嗎？\n刪除後將無法復原！')) {
+    return;
+  }
+
+  const btn = document.getElementById('btn-delete-cloudinary');
+  const origText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 刪除中...';
+
+  fetch('/api/delete-cloudinary', {
+    method: 'POST'
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'success') {
+      const count = Object.keys(data.deleted || {}).length;
+      alert(`✅ 清理完成！已成功刪除 ${count} 個檔案。`);
+    } else {
+      throw new Error(data.error || '刪除失敗，請確認 Vercel 環境變數設定');
+    }
+  })
+  .catch(err => {
+    alert('❌ 刪除失敗：' + err.message);
+  })
+  .finally(() => {
+    btn.disabled = false;
+    btn.innerHTML = origText;
+  });
 }
 </script>
 </body>
